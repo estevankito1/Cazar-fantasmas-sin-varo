@@ -87,6 +87,7 @@
     <Compile Include="Assets\Scripts\Pokemon\PokemonInformation.cs" />
     <Compile Include="Assets\Scripts\IsometricCamera.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_UiFrameRateCounter.cs" />
+    <Compile Include="Assets\Scripts\items\DollInteraction.cs" />
     <Compile Include="Assets\Scripts\Turn Base Combat\Core\NewCombatManager.cs" />
     <Compile Include="Assets\Scripts\Player.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\VertexZoom.cs" />
@@ -115,6 +116,7 @@
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\CameraController.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\Benchmark03.cs" />
     <Compile Include="Assets\Scripts\Pokemon\PokemonComponent.cs" />
+    <Compile Include="Assets\Scripts\Turn Base Combat\Core\CombatHealthUI.cs" />
     <Compile Include="Assets\Scripts\WaitForActionState.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\DropdownSample.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\VertexColorCycler.cs" />

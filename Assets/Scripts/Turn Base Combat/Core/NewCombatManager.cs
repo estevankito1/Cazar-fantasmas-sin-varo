@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using System.Collections;
 
 
 [Serializable, Flags]
@@ -11,6 +12,8 @@ public enum PlayerAction
     Rosario = 3,
     Talisman = 4
 }
+
+
 
 public class NewCombatManager : MonoBehaviour
 {
@@ -42,19 +45,41 @@ public class NewCombatManager : MonoBehaviour
     public NewHealthComponent player;
     public NewHealthComponent enemy;
 
+    [Header("Enemy Settings")]
+    public int enemyDamage = 2;
+
+    [Header("Status Effects")]
+    private int AguaBendita = 0;
+
+    [Header("Combat Timing")]
+    public float actionDelay = 1f;
+
+
+
     private PlayerAction playerAction;
 
     public void StartCombat()
     {
+        Debug.Log("StartCombat fue llamado.");
+        Debug.Log("Estado actual: " + currentState);
+
         if (currentState != CombatState.WaitingForDoll)
+        {
+            Debug.LogWarning("No se puede iniciar: el estado no es WaitingForDoll.");
             return;
+        }
 
         ChangeState(CombatState.WaitForAction);
 
         Debug.Log("¡La muñeca ha desbloqueado el combate!");
         Debug.Log("¡Comienza el combate!");
         Debug.Log("Turno del jugador.");
+
+        StartCoroutine(CombatLoop());
     }
+
+
+
 
     private void Start()
     {
@@ -63,53 +88,182 @@ public class NewCombatManager : MonoBehaviour
         Debug.Log("Esperando a que encuentres la muñeca...");
     }
 
-    public void Update()
+
+
+    private IEnumerator CombatLoop()
     {
-        switch (currentState)
+        while (currentState != CombatState.Win &&
+               currentState != CombatState.Lose)
         {
-            case CombatState.WaitingForDoll:
+            switch (currentState)
+            {
+                case CombatState.WaitingForDoll:
+                    yield return null;
+                    break;
 
-                return;
-            case CombatState.WaitForAction:
-                if (playerAction is PlayerAction.None) return;
-                ChangeState(CombatState.PlayerAction);
-                return;
-            case CombatState.PlayerAction:
-                switch (playerAction)
-                {
-                    case PlayerAction.AguaBendita:
-                        return;
-                    case PlayerAction.Cruz:
-                        return;
-                    case PlayerAction.Rosario:
-                        return;
-                    case PlayerAction.Talisman:
-                        return;
-                }
-                return;
-            case CombatState.EnemyReact:
+                case CombatState.WaitForAction:
 
-                return;
-            case CombatState.CheckWin:
-                return;
-            case CombatState.EnemyAction:
-                return;
-            case CombatState.PlayerReact:
-                return;
-            case CombatState.CheckLose:
-                return;
-            case CombatState.Win:
-                return;
-            case CombatState.Lose:
-                return;
+                    while (playerAction == PlayerAction.None)
+                    {
+                        yield return null;
+                    }
+
+                    ChangeState(CombatState.PlayerAction);
+
+                    yield return new WaitForSeconds(actionDelay);
+                    break;
+
+                case CombatState.PlayerAction:
+
+                    ExecutePlayerAction();
+
+                    yield return new WaitForSeconds(actionDelay);
+                    break;
+
+                case CombatState.EnemyReact:
+
+                    ChangeState(CombatState.CheckWin);
+
+                    yield return new WaitForSeconds(actionDelay);
+                    break;
+
+                case CombatState.CheckWin:
+
+                    if (enemy.IsDead)
+                    {
+                        ChangeState(CombatState.Win);
+                    }
+                    else
+                    {
+                        ChangeState(CombatState.EnemyAction);
+                    }
+
+                    yield return new WaitForSeconds(actionDelay);
+                    break;
+
+                case CombatState.EnemyAction:
+
+                    player.TakeDamage(enemyDamage);
+                    ChangeState(CombatState.PlayerReact);
+
+                    yield return new WaitForSeconds(actionDelay);
+                    break;
+
+                case CombatState.PlayerReact:
+
+                    ApplyHolyWaterDamage();
+                    ChangeState(CombatState.CheckLose);
+
+                    yield return new WaitForSeconds(actionDelay);
+                    break;
+
+                case CombatState.CheckLose:
+
+                    if (player.IsDead)
+                    {
+                        ChangeState(CombatState.Lose);
+                    }
+                    else if (enemy.IsDead)
+                    {
+                        ChangeState(CombatState.Win);
+                    }
+                    else
+                    {
+                        ChangeState(CombatState.WaitForAction);
+                    }
+
+                    yield return new WaitForSeconds(actionDelay);
+                    break;
+
+                default:
+                    yield return null;
+                    break;
+            }
         }
     }
 
-    public void ChoseAction(PlayerAction Action) => playerAction = Action;
+
+    public void SelectAguaBendita()
+    {
+        ChoseAction(PlayerAction.AguaBendita);
+    }
+
+    public void SelectCruz()
+    {
+        ChoseAction(PlayerAction.Cruz);
+    }
+
+    public void SelectRosario()
+    {
+        ChoseAction(PlayerAction.Rosario);
+    }
+
+    public void SelectTalisman()
+    {
+        ChoseAction(PlayerAction.Talisman);
+    }
+
+
+
+    private void ExecutePlayerAction()
+    {
+        switch (playerAction)
+        {
+            case PlayerAction.AguaBendita:
+                AguaBendita += 3;
+                Debug.Log("¡Agua bendita aplicada!");
+                break;
+
+            case PlayerAction.Cruz:
+                enemy.TakeDamage(2);
+                Debug.Log("¡Has utilizado la Cruz!");
+                break;
+
+            case PlayerAction.Rosario:
+                enemy.TakeDamage(3);
+                Debug.Log("¡Has utilizado el Rosario!");
+                break;
+
+            case PlayerAction.Talisman:
+                enemy.TakeDamage(4);
+                Debug.Log("¡Has utilizado el Talismán!");
+                break;
+
+            default:
+                return;
+        }
+
+        ChangeState(CombatState.EnemyReact);
+    }
+
+    private void ApplyHolyWaterDamage()
+{
+    if (AguaBendita <= 0)
+        return;
+
+    enemy.TakeDamage(1);
+    AguaBendita--;
+
+    Debug.Log("El agua bendita causa 1 de daño.");
+}
+
+
+    public void ChoseAction(PlayerAction Action)
+    {
+        if (currentState != CombatState.WaitForAction)
+            return;
+
+        if (playerAction != PlayerAction.None)
+            return;
+
+        playerAction = Action;
+    }
 
     public void ChangeState(CombatState NextState)
     {
         currentState = NextState;
+
+        Debug.Log("Cambio de estado: " + currentState);
 
         switch (currentState)
         {
