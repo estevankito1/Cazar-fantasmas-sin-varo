@@ -7,7 +7,6 @@ public class Player : StateMachine
     public Rigidbody rigidBody;
     public Animator animator;
     public LayerMask groundLayer;
-    public PokemonDefinition Pokemon;
 
     private Transform m_Cam;
 
