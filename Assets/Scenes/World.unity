@@ -6692,6 +6692,10 @@ MonoBehaviour:
   currentState: 0
   player: {fileID: 31906391}
   enemy: {fileID: 0}
+  enemyDamage: 2
+  actionDelay: 1
+  combatMessageUI: {fileID: 0}
+  playerMovement: {fileID: 0}
 --- !u!4 &392614354
 Transform:
   m_ObjectHideFlags: 0
@@ -35920,10 +35924,10 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1627464336}
-  - {fileID: 564642597}
   - {fileID: 888524914}
   - {fileID: 843143015}
   - {fileID: 823516302}
+  - {fileID: 564642597}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2114129521

@@ -19,7 +19,7 @@ public class NewCombatManager : MonoBehaviour
 {
     public enum CombatState
     {
-        WaitingForDoll,
+       // WaitingForDoll,
         // player turn states
 
         WaitForAction,
@@ -54,6 +54,12 @@ public class NewCombatManager : MonoBehaviour
     [Header("Combat Timing")]
     public float actionDelay = 1f;
 
+    [Header("Combat UI")]
+    public CombatMessageUI combatMessageUI;
+
+    [Header("Player Movement")]
+    public Player playerMovement;
+
 
 
     private PlayerAction playerAction;
@@ -63,15 +69,15 @@ public class NewCombatManager : MonoBehaviour
         Debug.Log("StartCombat fue llamado.");
         Debug.Log("Estado actual: " + currentState);
 
-        if (currentState != CombatState.WaitingForDoll)
+       /* if (currentState != CombatState.WaitingForDoll)
         {
             Debug.LogWarning("No se puede iniciar: el estado no es WaitingForDoll.");
             return;
-        }
+        }*/
 
         ChangeState(CombatState.WaitForAction);
 
-        Debug.Log("¡La muñeca ha desbloqueado el combate!");
+       // Debug.Log("¡La muñeca ha desbloqueado el combate!");
         Debug.Log("¡Comienza el combate!");
         Debug.Log("Turno del jugador.");
 
@@ -83,11 +89,17 @@ public class NewCombatManager : MonoBehaviour
 
     private void Start()
     {
-        currentState = CombatState.WaitingForDoll;
+        //currentState = CombatState.WaitingForDoll;
 
         Debug.Log("Escena de combate cargada.");
 
         StartCombat();
+
+        if (playerMovement != null)
+        {
+            playerMovement.enabled = false;
+        }
+
     }
 
 
@@ -99,9 +111,9 @@ public class NewCombatManager : MonoBehaviour
         {
             switch (currentState)
             {
-                case CombatState.WaitingForDoll:
+                /*case CombatState.WaitingForDoll:
                     yield return null;
-                    break;
+                    break;*/
 
                 case CombatState.WaitForAction:
 
@@ -269,27 +281,35 @@ public class NewCombatManager : MonoBehaviour
 
         switch (currentState)
         {
-            case CombatState.WaitingForDoll:
-                return;
+           /* case CombatState.WaitingForDoll:
+                return;*/
             case CombatState.WaitForAction:
+                combatMessageUI.ShowMessage("¡Turno del jugador!");
                 return;
             case CombatState.PlayerAction:
+                combatMessageUI.ShowMessage("¡El jugador está atacando!");
                 return;
             case CombatState.EnemyReact:
+                combatMessageUI.ShowMessage("¡Turno del enemigo!");
                 playerAction = PlayerAction.None;
                 return;
             case CombatState.CheckWin:
                 return;
             case CombatState.EnemyAction:
+                combatMessageUI.ShowMessage("¡El enemigo está atacando!");
                 return;
             case CombatState.PlayerReact:
                 return;
             case CombatState.CheckLose:
                 return;
             case CombatState.Win:
+                combatMessageUI.ShowMessage("¡Has derrotado a Elena!");
                 return;
             case CombatState.Lose:
+                combatMessageUI.ShowMessage("Has sido derrotado...");
                 return;
+
+
         }
     }
 }
