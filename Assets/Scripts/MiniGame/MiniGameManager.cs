@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections;
@@ -25,19 +24,18 @@ public class MiniGameManager : MonoBehaviour
     public TMP_Text resultText;
 
     [Header("Scene Settings")]
+    public string worldSceneName = "World";
+    public string miniGameSceneName = "MiniGame";
     public float returnDelay = 2f;
 
     public bool gameOver = false;
 
     void Start()
     {
-        // Asegurar que el juego comience sin pausas.
         Time.timeScale = 1f;
 
         if (resultText != null)
-        {
             resultText.gameObject.SetActive(false);
-        }
 
         UpdateUI();
     }
@@ -55,10 +53,11 @@ public class MiniGameManager : MonoBehaviour
 
         if (lives <= 0)
         {
-            // Perder 4 puntos de cordura.
-            VisibilityController.ReducirCorduraGlobal(4);
+            VisibilityController.ReducirCorduraGlobal(2);
 
-            StartCoroutine(ReturnToWorld("DERROTA -4 DE CORDURA"));
+            StartCoroutine(
+                ReturnToWorld("DERROTA -2 DE CORDURA")
+            );
         }
     }
 
@@ -74,16 +73,14 @@ public class MiniGameManager : MonoBehaviour
 
         if (kills >= killsToWin)
         {
-            StartCoroutine(ReturnToWorld("VICTORIA!"));
+            StartCoroutine(ReturnToWorld("¡VICTORIA!"));
         }
     }
 
     void UpdateUI()
     {
         if (objectiveText != null)
-        {
             objectiveText.text = "ELIMINA ENEMIGOS";
-        }
 
         if (killsText != null)
         {
@@ -96,38 +93,82 @@ public class MiniGameManager : MonoBehaviour
             for (int i = 0; i < heartImages.Length; i++)
             {
                 if (heartImages[i] != null)
-                {
                     heartImages[i].enabled = i < lives;
-                }
             }
         }
     }
 
-    IEnumerator ReturnToWorld(string message)
+    
+IEnumerator ReturnToWorld(string message)
+{
+    if (gameOver) yield break;
+
+    gameOver = true;
+
+    Time.timeScale = 0f;
+
+    if (resultText != null)
     {
-        if (gameOver) yield break;
+        resultText.gameObject.SetActive(true);
+        resultText.text = message;
+    }
 
-        // Bloquear el juego.
-        gameOver = true;
+    Debug.Log("Resultado: " + message);
 
-        // Pausar todos los objetos y movimientos.
-        Time.timeScale = 0f;
+    yield return new WaitForSecondsRealtime(returnDelay);
 
-        // Mostrar el resultado.
-        if (resultText != null)
+    // Guardar la escena donde está este administrador.
+    Scene miniGameScene = gameObject.scene;
+
+    // Buscar World.
+    Scene worldScene = SceneManager.GetSceneByName(worldSceneName);
+
+    if (!worldScene.IsValid() || !worldScene.isLoaded)
+    {
+        Debug.LogError("ERROR: World no está cargada.");
+        Time.timeScale = 1f;
+        yield break;
+    }
+
+    // Restaurar el mundo.
+    WorldPauseController pauseController =
+        WorldPauseController.Instance;
+
+    if (pauseController == null)
+    {
+        Debug.LogError("ERROR: No existe WorldPauseController.");
+    }
+    else
+    {
+        pauseController.ResumeWorld();
+    }
+
+    // Asegurar que World sea la escena activa.
+    SceneManager.SetActiveScene(worldScene);
+
+    // Restaurar el tiempo.
+    Time.timeScale = 1f;
+
+    Debug.Log("Descargando escena: " + miniGameScene.name);
+
+    // Descargar la escena del minijuego.
+    if (miniGameScene.IsValid() && miniGameScene.isLoaded)
+    {
+        AsyncOperation unload =
+            SceneManager.UnloadSceneAsync(miniGameScene);
+
+        if (unload == null)
         {
-            resultText.gameObject.SetActive(true);
-            resultText.text = message;
+            Debug.LogError("No se pudo iniciar la descarga de MiniGame.");
+            yield break;
         }
 
-        Debug.Log(message);
+        yield return unload;
 
-        // Esperar aunque el juego esté pausado.
-        yield return new WaitForSecondsRealtime(returnDelay);
-
-        // Restaurar el tiempo antes de cambiar de escena.
-        Time.timeScale = 1f;
-
-        SceneManager.LoadScene("World");
+        Debug.Log("MiniGame descargado correctamente.");
     }
+
+    Debug.Log("Regreso completado. Estás nuevamente en World.");
+}
+
 }

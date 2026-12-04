@@ -1,6 +1,6 @@
-
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class VisibilityController : MonoBehaviour
 {
@@ -9,11 +9,16 @@ public class VisibilityController : MonoBehaviour
     public Camera playerCamera;
     public Image maskImage;
 
+    [Header("UI - Cordura")]
+    public Slider corduraBar;
+    public TMP_Text corduraText;
+
     [Header("Cordura")]
     [Range(0, 10)]
     public int cordura = 10;
 
     public static int corduraPersistente = 10;
+
     private static VisibilityController instance;
 
     [Header("Visibility Settings")]
@@ -25,24 +30,23 @@ public class VisibilityController : MonoBehaviour
     void Awake()
     {
         instance = this;
-    
     }
 
     void Start()
     {
+        cordura = corduraPersistente;
+
         if (maskImage == null || maskImage.material == null)
         {
             Debug.LogError("Falta asignar Mask Image o su material.");
             return;
         }
 
-        // Recuperar la cordura guardada
-        cordura = corduraPersistente;
-
         runtimeMaterial = new Material(maskImage.material);
         maskImage.material = runtimeMaterial;
 
         UpdateVisibility();
+        UpdateCorduraUI();
     }
 
     void LateUpdate()
@@ -56,12 +60,7 @@ public class VisibilityController : MonoBehaviour
 
         runtimeMaterial.SetVector(
             "_PlayerScreenPos",
-            new Vector4(
-                screenPosition.x,
-                screenPosition.y,
-                0,
-                0
-            )
+            new Vector4(screenPosition.x, screenPosition.y, 0, 0)
         );
     }
 
@@ -76,6 +75,7 @@ public class VisibilityController : MonoBehaviour
         corduraPersistente = cordura;
 
         UpdateVisibility();
+        UpdateCorduraUI();
 
         Debug.Log("Cordura actual: " + cordura);
     }
@@ -88,10 +88,39 @@ public class VisibilityController : MonoBehaviour
             10
         );
 
-        Debug.Log(
-            "Cordura después del minijuego: " +
-            corduraPersistente
+        if (instance != null)
+            instance.SetCordura(corduraPersistente);
+
+        Debug.Log("Cordura actual: " + corduraPersistente);
+    }
+
+    public static void RecuperarCorduraGlobal(int cantidad)
+    {
+        corduraPersistente = Mathf.Clamp(
+            corduraPersistente + cantidad,
+            0,
+            10
         );
+
+        if (instance != null)
+            instance.SetCordura(corduraPersistente);
+
+        Debug.Log("Cordura recuperada: " + corduraPersistente);
+    }
+
+    void UpdateCorduraUI()
+    {
+        if (corduraBar != null)
+        {
+            corduraBar.minValue = 0;
+            corduraBar.maxValue = 10;
+            corduraBar.value = cordura;
+        }
+
+        if (corduraText != null)
+        {
+            corduraText.text = cordura + " / 10";
+        }
     }
 
     void UpdateVisibility()
@@ -113,23 +142,10 @@ public class VisibilityController : MonoBehaviour
 
     void OnDestroy()
     {
+        if (instance == this)
+            instance = null;
+
         if (runtimeMaterial != null)
             Destroy(runtimeMaterial);
-    }
-
-    public static void RecuperarCorduraGlobal(int cantidad)
-    {
-        corduraPersistente = Mathf.Clamp(
-            corduraPersistente + cantidad,
-            0,
-            10
-        );
-
-        if (instance != null)
-        {
-            instance.SetCordura(corduraPersistente);
-        }
-
-        Debug.Log("Cordura recuperada: " + corduraPersistente);
     }
 }

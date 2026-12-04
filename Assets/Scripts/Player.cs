@@ -11,11 +11,20 @@ public class Player : StateMachine
     private Transform m_Cam;
 
     private InputSystem_Actions m_InputActions;
+    private void OnEnable()
+    {
+        if (m_InputActions != null)
+        {
+            m_InputActions.Enable();
+        }
+    }
 
     void Start()
     {
         m_InputActions = new InputSystem_Actions();
+        
         m_InputActions.Enable();
+
 
         rigidBody = GetComponent<Rigidbody>();
         animator = GetComponent<Animator>();
@@ -190,6 +199,9 @@ public class PlayerFalling : State
     {
         m_Player.ClampToFloor();
     }
+
+ 
+
 }
 
 public static class MyExtentions
@@ -206,4 +218,7 @@ public static class MyExtentions
     {
         me = Mathf.MoveTowards(me, target, speed * Time.deltaTime);
     }
+
+
+    
 }
