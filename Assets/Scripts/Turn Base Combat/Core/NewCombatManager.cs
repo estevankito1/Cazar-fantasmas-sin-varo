@@ -85,7 +85,9 @@ public class NewCombatManager : MonoBehaviour
     {
         currentState = CombatState.WaitingForDoll;
 
-        Debug.Log("Esperando a que encuentres la muñeca...");
+        Debug.Log("Escena de combate cargada.");
+
+        StartCombat();
     }
 
 
