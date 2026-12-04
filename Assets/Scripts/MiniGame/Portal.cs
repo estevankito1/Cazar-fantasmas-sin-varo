@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using System.Collections;
 
 public class Portal : MonoBehaviour
 {
@@ -11,30 +12,14 @@ public class Portal : MonoBehaviour
     public int requiredRoll = 4;
 
     private bool playerInside = false;
-    private string m_Id;
-
-    private void Awake()
-    {
-        Vector3 p = transform.position;
-        m_Id = $"{gameObject.scene.name}_{p.x:F2}_{p.y:F2}_{p.z:F2}";
-    }
-
-    private void Start()
-    {
-        // Si vengo de este portal, no tirar el dado hasta que el jugador salga del cubo
-        if (GameState.LastMinigameTriggerId == m_Id)
-        {
-            playerInside = true;
-            GameState.LastMinigameTriggerId = null;
-        }
-    }
+    private bool isLoading = false;
 
     private void OnTriggerEnter(Collider other)
     {
         if (!other.CompareTag("Player"))
             return;
 
-        if (playerInside)
+        if (playerInside || isLoading)
             return;
 
         playerInside = true;
@@ -45,20 +30,63 @@ public class Portal : MonoBehaviour
 
         if (diceRoll >= requiredRoll)
         {
-            PlayerInventory player = other.GetComponentInParent<PlayerInventory>();
-            if (player == null) return;
-
-            // Posición y rotación exactas donde estás ahora
-            GameState.SavePlayer(player.transform.position, player.transform.rotation);
-            GameState.LastMinigameTriggerId = m_Id;
-
             Debug.Log("¡Entraste al minijuego!");
-            SceneManager.LoadScene(sceneName);
+
+            StartCoroutine(LoadMiniGame());
         }
         else
         {
-            Debug.Log("No entraste al minijuego. Puedes volver a intentarlo.");
+            Debug.Log("No entraste al minijuego.");
         }
+    }
+
+    IEnumerator LoadMiniGame()
+    {
+        isLoading = true;
+
+        AsyncOperation operation = SceneManager.LoadSceneAsync(
+            sceneName,
+            LoadSceneMode.Additive
+        );
+
+        while (!operation.isDone)
+            yield return null;
+
+        Scene miniGame = SceneManager.GetSceneByName(sceneName);
+
+        if (!miniGame.IsValid() || !miniGame.isLoaded)
+        {
+            Debug.LogError("No se pudo cargar MiniGame.");
+            isLoading = false;
+            yield break;
+        }
+
+        SceneManager.SetActiveScene(miniGame);
+
+        // Evitar que el portal vuelva a activarse.
+        isLoading = false;
+
+        WorldPauseController pauseController =
+            FindFirstObjectByType<WorldPauseController>();
+
+        if (pauseController != null)
+        {
+            pauseController.PauseWorld();
+        }
+        else
+        {
+            Debug.LogError(
+                "Falta WorldPauseController en MiniGame."
+            );
+        }
+
+        Debug.Log("Minijuego iniciado.");
+    }
+
+    public void ResetPortal()
+    {
+        playerInside = false;
+        isLoading = false;
     }
 
     private void OnTriggerExit(Collider other)
@@ -66,7 +94,6 @@ public class Portal : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             playerInside = false;
-            Debug.Log("Puedes volver a intentar entrar.");
         }
     }
 }
