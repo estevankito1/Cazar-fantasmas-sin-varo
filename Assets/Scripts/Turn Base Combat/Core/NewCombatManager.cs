@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using System.Collections;
+using UnityEngine.SceneManagement;
 
 
 [Serializable, Flags]
@@ -60,6 +61,10 @@ public class NewCombatManager : MonoBehaviour
     [Header("Player Movement")]
     public Player playerMovement;
 
+    [Header("End Combat UI")]
+    public GameObject winPanel;
+    public GameObject losePanel;
+
 
 
     private PlayerAction playerAction;
@@ -89,6 +94,10 @@ public class NewCombatManager : MonoBehaviour
 
     private void Start()
     {
+
+        winPanel.SetActive(false);
+        losePanel.SetActive(false);
+
         //currentState = CombatState.WaitingForDoll;
 
         Debug.Log("Escena de combate cargada.");
@@ -102,6 +111,16 @@ public class NewCombatManager : MonoBehaviour
 
     }
 
+
+    public void MainMenu()
+    {
+        SceneManager.LoadScene("MenuInicio");
+    }
+
+    public void RetryCombat()
+    {
+        SceneManager.LoadScene("FinalCombat");
+    }
 
 
     private IEnumerator CombatLoop()
@@ -303,10 +322,13 @@ public class NewCombatManager : MonoBehaviour
             case CombatState.CheckLose:
                 return;
             case CombatState.Win:
+                winPanel.SetActive(true);
                 combatMessageUI.ShowMessage("¡Has derrotado a Elena!");
                 return;
+
             case CombatState.Lose:
-                combatMessageUI.ShowMessage("Has sido derrotado...");
+                losePanel.SetActive(true);
+                combatMessageUI.ShowMessage("¡Has sido derrotado!");
                 return;
 
 
