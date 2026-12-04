@@ -1,4 +1,5 @@
 
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
@@ -39,7 +40,6 @@ public class PauseMenuController : MonoBehaviour
         if (isPaused) return;
 
         isPaused = true;
-
         Time.timeScale = 0f;
 
         if (pausePanel != null)
@@ -56,7 +56,6 @@ public class PauseMenuController : MonoBehaviour
         if (!isPaused) return;
 
         isPaused = false;
-
         Time.timeScale = 1f;
 
         if (pausePanel != null)
@@ -69,6 +68,9 @@ public class PauseMenuController : MonoBehaviour
     {
         Time.timeScale = 1f;
 
+        // Reiniciar cordura.
+        VisibilityController.corduraPersistente = 10;
+
         SceneManager.LoadScene(
             worldScene,
             LoadSceneMode.Single
@@ -79,6 +81,16 @@ public class PauseMenuController : MonoBehaviour
     {
         Time.timeScale = 1f;
 
+        // Reiniciar datos persistentes de la partida.
+        VisibilityController.corduraPersistente = 10;
+
+        // Restaurar cursor.
+        Cursor.visible = true;
+        Cursor.lockState = CursorLockMode.None;
+
+        Debug.Log("Partida terminada. Regresando al menú principal.");
+
+        // Descargar las escenas anteriores.
         SceneManager.LoadScene(
             mainMenuScene,
             LoadSceneMode.Single

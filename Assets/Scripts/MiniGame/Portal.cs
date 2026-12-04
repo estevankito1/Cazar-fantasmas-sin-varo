@@ -1,3 +1,5 @@
+
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections;
@@ -13,13 +15,14 @@ public class Portal : MonoBehaviour
 
     private bool playerInside = false;
     private bool isLoading = false;
+    private bool waitingForExit = false;
 
     private void OnTriggerEnter(Collider other)
     {
         if (!other.CompareTag("Player"))
             return;
 
-        if (playerInside || isLoading)
+        if (playerInside || isLoading || waitingForExit)
             return;
 
         playerInside = true;
@@ -31,6 +34,8 @@ public class Portal : MonoBehaviour
         if (diceRoll >= requiredRoll)
         {
             Debug.Log("¡Entraste al minijuego!");
+
+            waitingForExit = true;
 
             StartCoroutine(LoadMiniGame());
         }
@@ -58,16 +63,16 @@ public class Portal : MonoBehaviour
         {
             Debug.LogError("No se pudo cargar MiniGame.");
             isLoading = false;
+            waitingForExit = false;
             yield break;
         }
 
         SceneManager.SetActiveScene(miniGame);
 
-        // Evitar que el portal vuelva a activarse.
         isLoading = false;
 
         WorldPauseController pauseController =
-            FindFirstObjectByType<WorldPauseController>();
+            WorldPauseController.Instance;
 
         if (pauseController != null)
         {
@@ -75,18 +80,10 @@ public class Portal : MonoBehaviour
         }
         else
         {
-            Debug.LogError(
-                "Falta WorldPauseController en MiniGame."
-            );
+            Debug.LogError("Falta WorldPauseController en MiniGame.");
         }
 
         Debug.Log("Minijuego iniciado.");
-    }
-
-    public void ResetPortal()
-    {
-        playerInside = false;
-        isLoading = false;
     }
 
     private void OnTriggerExit(Collider other)
@@ -94,6 +91,9 @@ public class Portal : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             playerInside = false;
+            waitingForExit = false;
+
+            Debug.Log("Puedes volver a intentar entrar.");
         }
     }
 }

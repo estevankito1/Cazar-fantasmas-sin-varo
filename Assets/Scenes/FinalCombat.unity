@@ -21822,8 +21822,20 @@ PrefabInstance:
       value: Ghost_final
       objectReference: {fileID: 0}
     - target: {fileID: 3277753469036126154, guid: 5ee90da4b3314f94499489c9f0318fc0, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2.8128598
+      objectReference: {fileID: 0}
+    - target: {fileID: 3277753469036126154, guid: 5ee90da4b3314f94499489c9f0318fc0, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 2.8371456
+      objectReference: {fileID: 0}
+    - target: {fileID: 3277753469036126154, guid: 5ee90da4b3314f94499489c9f0318fc0, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2.8371456
+      objectReference: {fileID: 0}
+    - target: {fileID: 3277753469036126154, guid: 5ee90da4b3314f94499489c9f0318fc0, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2.81
+      value: -3.45
       objectReference: {fileID: 0}
     - target: {fileID: 3277753469036126154, guid: 5ee90da4b3314f94499489c9f0318fc0, type: 3}
       propertyPath: m_LocalPosition.y
@@ -21831,7 +21843,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3277753469036126154, guid: 5ee90da4b3314f94499489c9f0318fc0, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 20.99
+      value: 21.97
       objectReference: {fileID: 0}
     - target: {fileID: 3277753469036126154, guid: 5ee90da4b3314f94499489c9f0318fc0, type: 3}
       propertyPath: m_LocalRotation.w
@@ -33968,7 +33980,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4945563664222880364, guid: 04054a3651be51d4193414f850cf6bde, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 5.0499954
+      value: 7.43
       objectReference: {fileID: 0}
     - target: {fileID: 4945563664222880364, guid: 04054a3651be51d4193414f850cf6bde, type: 3}
       propertyPath: m_LocalPosition.y
@@ -33976,7 +33988,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4945563664222880364, guid: 04054a3651be51d4193414f850cf6bde, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -92.07001
+      value: -90.43
       objectReference: {fileID: 0}
     - target: {fileID: 4945563664222880364, guid: 04054a3651be51d4193414f850cf6bde, type: 3}
       propertyPath: m_LocalRotation.w

@@ -1,5 +1,4 @@
 
-
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections.Generic;
@@ -66,16 +65,6 @@ public class WorldPauseController : MonoBehaviour
         }
 
         savedObjects.Clear();
-
-        // Permitir volver a utilizar el portal.
-        Portal[] portals = FindObjectsByType<Portal>(
-            FindObjectsSortMode.None
-        );
-
-        foreach (Portal portal in portals)
-        {
-            portal.ResetPortal();
-        }
 
         Debug.Log("World restaurado correctamente.");
     }
