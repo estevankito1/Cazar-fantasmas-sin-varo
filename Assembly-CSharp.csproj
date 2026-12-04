@@ -58,6 +58,7 @@
     <Compile Include="Assets\Scripts\MiniGame\WorldPauseController.cs" />
     <Compile Include="Assets\Free Assets\ithappy\Animals_FREE\Scripts\PlayerCamera.cs" />
     <Compile Include="Assets\Scripts\CollectibleItem.cs" />
+    <Compile Include="Assets\Scripts\PauseMenuController.cs" />
     <Compile Include="Assets\Scripts\Cordura\Dulce.cs" />
     <Compile Include="Assets\Scripts\GameUI.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\Benchmark02.cs" />
