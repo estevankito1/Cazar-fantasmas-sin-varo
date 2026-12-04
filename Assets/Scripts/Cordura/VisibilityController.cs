@@ -14,12 +14,19 @@ public class VisibilityController : MonoBehaviour
     public int cordura = 10;
 
     public static int corduraPersistente = 10;
+    private static VisibilityController instance;
 
     [Header("Visibility Settings")]
     public float maxRadius = 0.35f;
     public float edgeSoftness = 0.03f;
 
     private Material runtimeMaterial;
+
+    void Awake()
+    {
+        instance = this;
+    
+    }
 
     void Start()
     {
@@ -108,5 +115,21 @@ public class VisibilityController : MonoBehaviour
     {
         if (runtimeMaterial != null)
             Destroy(runtimeMaterial);
+    }
+
+    public static void RecuperarCorduraGlobal(int cantidad)
+    {
+        corduraPersistente = Mathf.Clamp(
+            corduraPersistente + cantidad,
+            0,
+            10
+        );
+
+        if (instance != null)
+        {
+            instance.SetCordura(corduraPersistente);
+        }
+
+        Debug.Log("Cordura recuperada: " + corduraPersistente);
     }
 }

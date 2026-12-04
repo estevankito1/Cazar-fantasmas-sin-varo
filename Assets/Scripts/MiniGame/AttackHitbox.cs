@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class AttackHitbox : MonoBehaviour
@@ -11,13 +12,30 @@ public class AttackHitbox : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Enemy"))
+        if (!other.CompareTag("Enemy"))
+            return;
+
+        if (gameManager == null || gameManager.gameOver)
+            return;
+
+        DamageFlash damageFlash =
+            other.GetComponentInParent<DamageFlash>();
+
+        if (damageFlash == null)
         {
-            if (gameManager != null && !gameManager.gameOver)
-            {
-                gameManager.RegisterKill();
-                Destroy(other.gameObject);
-            }
+            Debug.LogWarning("El enemigo no tiene DamageFlash.");
+            return;
         }
+
+        // Evita que el mismo enemigo reciba varios golpes.
+        Collider[] enemyColliders =
+            damageFlash.GetComponentsInChildren<Collider>();
+
+        foreach (Collider enemyCollider in enemyColliders)
+            enemyCollider.enabled = false;
+
+        gameManager.RegisterKill();
+
+        damageFlash.FlashAndDestroy();
     }
 }

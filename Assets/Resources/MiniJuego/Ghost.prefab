@@ -248,6 +248,7 @@ GameObject:
   - component: {fileID: 3277753469036126154}
   - component: {fileID: 7690737596883351308}
   - component: {fileID: 3170461965979632469}
+  - component: {fileID: 2316869079882147813}
   m_Layer: 0
   m_Name: Ghost
   m_TagString: Enemy
@@ -308,6 +309,21 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 1.03, z: 0}
+--- !u!114 &2316869079882147813
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2753735416426497392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 756192223203aae498c1fe8ec0471558, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DamageFlash
+  flashColor: {r: 1, g: 0, b: 0, a: 1}
+  flashDuration: 0.1
+  flashCount: 2
 --- !u!1 &2766198771260248338
 GameObject:
   m_ObjectHideFlags: 0

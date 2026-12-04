@@ -1,4 +1,5 @@
 
+
 using UnityEngine;
 
 public class EnemyAI : MonoBehaviour
@@ -8,7 +9,7 @@ public class EnemyAI : MonoBehaviour
 
     private Transform player;
     private MiniGameManager gameManager;
-
+    private DamageFlash playerDamageFlash;
     private bool hasAttacked = false;
 
     void Start()
@@ -19,17 +20,18 @@ public class EnemyAI : MonoBehaviour
         if (playerObject != null)
         {
             player = playerObject.transform;
+            playerDamageFlash =
+                playerObject.GetComponent<DamageFlash>();
         }
 
-        gameManager =
-            FindFirstObjectByType<MiniGameManager>();
+        gameManager = FindFirstObjectByType<MiniGameManager>();
     }
 
     void Update()
     {
-        if (player == null) return;
-        if (gameManager == null) return;
-        if (gameManager.gameOver) return;
+        if (player == null || gameManager == null ||
+            gameManager.gameOver)
+            return;
 
         Vector3 target = player.position;
         target.y = transform.position.y;
@@ -49,16 +51,15 @@ public class EnemyAI : MonoBehaviour
         {
             hasAttacked = true;
 
-            if (gameManager != null &&
-                !gameManager.gameOver)
+            if (gameManager != null && !gameManager.gameOver)
             {
                 gameManager.TakeDamage();
+
+                if (playerDamageFlash != null)
+                    playerDamageFlash.Flash();
             }
 
             Destroy(gameObject);
         }
     }
 }
-
-
-
