@@ -11,6 +11,23 @@ public class Portal : MonoBehaviour
     public int requiredRoll = 4;
 
     private bool playerInside = false;
+    private string m_Id;
+
+    private void Awake()
+    {
+        Vector3 p = transform.position;
+        m_Id = $"{gameObject.scene.name}_{p.x:F2}_{p.y:F2}_{p.z:F2}";
+    }
+
+    private void Start()
+    {
+        // Si vengo de este portal, no tirar el dado hasta que el jugador salga del cubo
+        if (GameState.LastMinigameTriggerId == m_Id)
+        {
+            playerInside = true;
+            GameState.LastMinigameTriggerId = null;
+        }
+    }
 
     private void OnTriggerEnter(Collider other)
     {
@@ -28,8 +45,14 @@ public class Portal : MonoBehaviour
 
         if (diceRoll >= requiredRoll)
         {
-            Debug.Log("¡Entraste al minijuego!");
+            PlayerInventory player = other.GetComponentInParent<PlayerInventory>();
+            if (player == null) return;
 
+            // Posición y rotación exactas donde estás ahora
+            GameState.SavePlayer(player.transform.position, player.transform.rotation);
+            GameState.LastMinigameTriggerId = m_Id;
+
+            Debug.Log("¡Entraste al minijuego!");
             SceneManager.LoadScene(sceneName);
         }
         else

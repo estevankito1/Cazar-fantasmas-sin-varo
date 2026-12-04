@@ -12,14 +12,14 @@ EditorBuildSettings:
     path: Assets/Scenes/World.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
-    path: Assets/Scenes/EscenaDeCombate.unity
-    guid: 954469fb5c46741d1acdad5139a39616
-  - enabled: 1
     path: Assets/Scenes/DimensionFantasma.unity
     guid: 5a506b7ce1411024a90aa3a263f80eb0
   - enabled: 1
-    path: Assets/Scenes/World.unity
-    guid: 4dd8df81203dfdd41b7211bbcf9d86fa
+    path: Assets/Scenes/EscenaDeCombate.unity
+    guid: 954469fb5c46741d1acdad5139a39616
+  - enabled: 1
+    path: Assets/Scenes/FinalCombat.unity
+    guid: 6872bc59d369c6d4596ee2b2e73b26d4
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0
